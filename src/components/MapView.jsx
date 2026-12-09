@@ -19,6 +19,7 @@ const MapView = ({ selectedSpot, spots = [] }) => {
   const markersRef = useRef([])
   const infoRef = useRef(null)
   const { ready, error } = useKakaoLoader()
+  const openSpotRef=useRef(null)
 
   useEffect(() => {
     if (!ready || !mapRef.current || mapInstanceRef.current) return
@@ -58,6 +59,7 @@ const MapView = ({ selectedSpot, spots = [] }) => {
       infoRef.current.setContent(makeInfoHtml(selectedSpot,isFavorite(selectedSpot))
       )
       infoRef.current.open(map, marker)
+      openSpotRef.current=selectedSpot
     }
 
   }, [ready, selectedSpot])
@@ -83,11 +85,17 @@ const MapView = ({ selectedSpot, spots = [] }) => {
           infoRef.current.setContent(makeInfoHtml(spot,isFavorite(spot))
           )
           infoRef.current.open(map, marker)
+          openSpotRef.current=spot
         }
       })
     })
   }, [ready, spots])
 
+useEffect(() => {
+  if (!infoRef.current || !openSpotRef.current) return
+  const spot = openSpotRef.current
+  infoRef.current.setContent(makeInfoHtml(spot, isFavorite(spot)))
+}, [isFavorite])
   return (
     <div className='relative h-full w-full'>
       <div ref={mapRef} className='h-full w-full' />
